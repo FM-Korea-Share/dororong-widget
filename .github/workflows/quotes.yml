@@ -1,0 +1,43 @@
+name: 시세 파일 갱신 (GitHub Pages)
+
+on:
+  schedule:
+    - cron: "*/15 0-6 * * 1-5"    # 한국 시간 09:00~15:59, 한국장
+    - cron: "*/15 13-21 * * 1-5"  # 한국 시간 22:00~06:59, 미국장
+  workflow_run:
+    workflows: ["거래량 Top 5 갱신"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/quotes.test.mjs scripts/scriptable.test.mjs
+      - run: node scripts/quotes.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
