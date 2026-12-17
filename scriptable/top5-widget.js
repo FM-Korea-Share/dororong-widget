@@ -1,13 +1,22 @@
-// 도로 위젯 · 거래량 Top 5 (Scriptable용)
+// 도로롱 위젯 · 거래량 Top 5 (Scriptable용)
 // 사용법: Scriptable 앱에서 새 스크립트를 만들고 이 내용을 통째로 붙여넣는다.
 // 홈 화면에 Scriptable 위젯을 추가 → 길게 눌러 '위젯 편집' → Script에서 이 스크립트를 고른다.
-// Parameter 칸에 us 라고 쓰면 미국, 비워 두거나 kr 이면 한국 Top 5를 보여준다.
+// Parameter 칸을 비워 두면 시간 따라 자동: 한국장(평일 한국 시간 9:00~15:30)에는 한국, 그 밖에는 미국.
+// kr 이라고 쓰면 항상 한국, us 라고 쓰면 항상 미국 Top 5를 보여준다.
 
 const DATA = "https://fm-korea-share.github.io/dororong-widget/quotes.json";
 const BG = new Color("#11151D"), INK = new Color("#EEF1F6"), GRAY = new Color("#EEF1F6", 0.7);
 
-const param = String(args.widgetParameter || "kr").trim().toLowerCase();
-const mk = param === "us" || param === "미국" ? "us" : "kr";
+// 한국장 시간인지: 한국 시간 평일 9:00~15:30 (휴대폰 시간대와 상관없이 한국 시간 기준)
+function koreaMarketOpen(now) {
+  const kst = new Date(now.getTime() + 9 * 3600 * 1000);
+  const day = kst.getUTCDay(), minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+  return day >= 1 && day <= 5 && minutes >= 9 * 60 && minutes < 15 * 60 + 30;
+}
+const param = String(args.widgetParameter || "auto").trim().toLowerCase();
+const mk = param === "us" || param === "미국" ? "us"
+  : param === "kr" || param === "한국" ? "kr"
+  : koreaMarketOpen(new Date()) ? "kr" : "us";
 const family = config.widgetFamily || "large";
 
 async function loadImage(url) {

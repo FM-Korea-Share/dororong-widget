@@ -12,7 +12,7 @@ const sample = {
   us: buildMarket("us", [{ id: "NVDA", name: "엔비디아" }], { "^IXIC": { p: 19842.6, prev: 20105.3 }, NVDA: { p: 178.42, prev: 181.9, vol: 2.1e8 } }),
 };
 
-function mocks(family, param, data) {
+function mocks(family, param, data, nowIso) {
   const texts = [];
   class Stack {
     constructor() { this.children = []; }
@@ -32,13 +32,14 @@ function mocks(family, param, data) {
     Font: { boldSystemFont: n => n, semiboldSystemFont: n => n, systemFont: n => n },
     args: { widgetParameter: param }, config: { widgetFamily: family, runsInWidget: true },
     Script: { setWidget(w) { g.out = w; }, complete() {} },
+    Date: nowIso ? class extends Date { constructor(...a) { super(...(a.length ? a : [nowIso])); } static now() { return Date.parse(nowIso); } } : Date,
   };
   return { g, texts };
 }
 
-async function run(family, param, data = sample) {
+async function run(family, param, data = sample, nowIso = "2026-12-17T02:00:00Z") {
   const src = await readFile(new URL("../scriptable/top5-widget.js", import.meta.url), "utf8");
-  const { g, texts } = mocks(family, param, data);
+  const { g, texts } = mocks(family, param, data, nowIso);
   const fn = new (Object.getPrototypeOf(async function () {}).constructor)(...Object.keys(g), src);
   await fn(...Object.values(g));
   return { widget: g.out, texts };
@@ -61,4 +62,27 @@ test("the parameter us shows the US list", async () => {
 test("no data shows a calm message, not a crash", async () => {
   const { texts } = await run("medium", "", null);
   assert.ok(texts.includes("시세를 받지 못했어요"));
+});
+
+// 시간 따라 자동: 한국장(평일 한국 시간 9:00~15:30)에는 한국, 그 밖에는 미국
+const title = async (param, nowIso) => (await run("large", param, sample, nowIso)).texts.find(t => t.includes("거래량 Top 5"));
+
+test("auto shows Korea during Korean market hours (Thu 11:00 KST)", async () => {
+  assert.equal(await title("", "2026-12-17T02:00:00Z"), "한국 거래량 Top 5");
+});
+
+test("auto shows the US after the Korean close (Thu 19:00 KST)", async () => {
+  assert.equal(await title("", "2026-12-17T10:00:00Z"), "미국 거래량 Top 5");
+});
+
+test("auto shows the US before the Korean open (Thu 08:59 KST)", async () => {
+  assert.equal(await title("auto", "2026-12-16T23:59:00Z"), "미국 거래량 Top 5");
+});
+
+test("auto shows the US on a Saturday at 11:00 KST", async () => {
+  assert.equal(await title("", "2026-12-19T02:00:00Z"), "미국 거래량 Top 5");
+});
+
+test("kr keeps Korea fixed outside market hours", async () => {
+  assert.equal(await title("kr", "2026-12-17T10:00:00Z"), "한국 거래량 Top 5");
 });

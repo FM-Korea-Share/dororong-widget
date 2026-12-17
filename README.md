@@ -151,8 +151,10 @@ Scriptable을 열고 오른쪽 위 <b>+</b>를 눌러요.<br>
 <h3>STEP 5. 스크립트 연결</h3>
 놓은 위젯을 길게 누름 → <b>위젯 편집</b><br>
 · <b>Script</b>: 도로롱 위젯<br>
-· <b>Parameter</b>: 비워 두면 한국, <code>us</code>라고 쓰면 <b>미국</b> Top 5<br><br>
-한국·미국 둘 다 보고 싶으면 위젯을 2개 놓으면 돼요.
+· <b>Parameter</b>: 비워 두면 <b>시간 따라 자동</b><br>
+&nbsp;&nbsp;· 한국장(평일 9:00~15:30)에는 <b>한국</b> Top 5<br>
+&nbsp;&nbsp;· 그 밖의 시간·주말에는 <b>미국</b> Top 5<br>
+· 한 시장만 보려면 <code>kr</code>(한국) 또는 <code>us</code>(미국)라고 써요.
 </td>
 </tr>
 </table>
