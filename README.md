@@ -5,10 +5,10 @@
 **▶ [아이폰 설치](#-아이폰-설치)** · **▶ [안드로이드 설치](#-안드로이드-설치)** · 무료 · 가입 필요 없음
 
 <p align="center"><img src="docs/img/card-01.png" alt="카드 1: 오늘 제일 뜨거운 5종목을 홈 화면에서 — 큰 위젯 예시 화면" width="640"></p>
-<p align="center"><img src="docs/img/card-02.png" alt="카드 2: 장중엔 한국, 끝나면 미국 — 대표 종목 120개, 15분마다 시세, 하루 2번 순위" width="640"></p>
+<p align="center"><img src="docs/img/card-02.png" alt="카드 2: 아이폰은 장중엔 한국, 끝나면 미국 — 대표 종목 120개, 15분마다 시세, 하루 2번 순위" width="640"></p>
 <p align="center"><img src="docs/img/card-03.png" alt="카드 3: 등락률 따라 바뀌는 도로롱 스티커 7가지" width="640"></p>
-<p align="center"><img src="docs/img/card-04.png" alt="카드 4: 도로롱의 오늘의 한마디 예시 3가지" width="640"></p>
-<p align="center"><img src="docs/img/card-05.png" alt="카드 5: 무료 앱 하나로 바로 시작 — 아이폰 Scriptable, 안드로이드 KWGT" width="640"></p>
+<p align="center"><img src="docs/img/card-04.png" alt="카드 4: 오늘의 한마디 — 아이폰 큰 위젯과 안드로이드, 7가지 중 예시 3가지" width="640"></p>
+<p align="center"><img src="docs/img/card-05.png" alt="카드 5: 설치 안내 — 아이폰 Scriptable, 안드로이드 KWGT, 저장소 주소" width="640"></p>
 
 <br>
 
