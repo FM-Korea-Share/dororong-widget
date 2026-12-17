@@ -65,7 +65,7 @@ test("no data shows a calm message, not a crash", async () => {
 });
 
 // 시간 따라 자동: 한국장(평일 한국 시간 9:00~15:30)에는 한국, 그 밖에는 미국
-const title = async (param, nowIso) => (await run("large", param, sample, nowIso)).texts.find(t => t.includes("거래량 Top 5"));
+const title = async (param, nowIso) => (await run("medium", param, sample, nowIso)).texts.find(t => t.includes("거래량 Top 5"));
 
 test("auto shows Korea during Korean market hours (Thu 11:00 KST)", async () => {
   assert.equal(await title("", "2026-12-17T02:00:00Z"), "한국 거래량 Top 5");
@@ -85,4 +85,36 @@ test("auto shows the US on a Saturday at 11:00 KST", async () => {
 
 test("kr keeps Korea fixed outside market hours", async () => {
   assert.equal(await title("kr", "2026-12-17T10:00:00Z"), "한국 거래량 Top 5");
+});
+
+// 큰 위젯도 시간 따라 한 시장만, 맨 아래에 업데이트 주기
+test("large with an empty parameter after the Korean close shows only the US", async () => {
+  const { texts } = await run("large", "", sample, "2026-12-17T10:00:00Z");
+  assert.ok(texts.some(t => t.includes("미국 거래량 Top 5")));
+  assert.ok(!texts.includes("삼성전자"));
+});
+
+test("medium and large show how often the data updates", async () => {
+  for (const family of ["medium", "large"]) {
+    const { texts } = await run(family, "");
+    assert.ok(texts.includes("15분마다 업데이트"), family);
+  }
+});
+
+test("large with us shows only the US", async () => {
+  const { texts } = await run("large", "us", sample, "2026-12-17T02:00:00Z");
+  assert.ok(!texts.includes("삼성전자"));
+  assert.ok(texts.includes("엔비디아"));
+});
+
+test("medium with an empty parameter still follows the market hours", async () => {
+  const { texts } = await run("medium", "", sample, "2026-12-17T10:00:00Z");
+  assert.ok(texts.some(t => t.includes("미국 거래량 Top 5")));
+  assert.ok(!texts.includes("삼성전자"));
+});
+
+test("large shows Dororong's word of the day", async () => {
+  const { texts } = await run("large", "kr");
+  assert.ok(texts.includes("오늘의 한마디"));
+  assert.ok(texts.includes(sample.kr.comment.text));
 });

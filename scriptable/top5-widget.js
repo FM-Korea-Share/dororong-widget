@@ -46,8 +46,15 @@ async function row(w, item, size) {
   r.addSpacer();
   const right = r.addStack();
   right.layoutVertically();
-  text(right, item.price, 13, { semibold: true }).rightAlignText();
-  text(right, item.change, 12, { semibold: true, color: new Color(item.color) }).rightAlignText();
+  rightText(right, item.price, 13, { semibold: true });
+  rightText(right, item.change, 12, { semibold: true, color: new Color(item.color) });
+}
+
+// 오른쪽 끝에 딱 붙는 글자: 앞에 빈 공간을 두어 줄마다 오른쪽 끝을 맞춘다
+function rightText(stack, s, size, opts) {
+  const line = stack.addStack();
+  line.addSpacer();
+  return text(line, s, size, opts);
 }
 
 function naverOrYahoo(item) {
@@ -99,11 +106,39 @@ async function build() {
     text(hv, idx.price, 28, { bold: true, shrink: 0.6 });
     w.addSpacer(10);
   }
-  for (const item of rows) { await row(w, item, family === "medium" ? 22 : 30); w.addSpacer(family === "medium" ? 4 : 8); }
+  for (const item of rows) { await row(w, item, family === "medium" ? 22 : 30); w.addSpacer(family === "medium" ? 4 : 5); }
   w.addSpacer();
-  const when = new Date(data.at);
-  text(w, "시세 " + when.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " 기준", 10, { color: GRAY });
+  if (family !== "medium" && m.comment) { await wordOfDay(w, m.comment); w.addSpacer(); }
+  footer(w, data);
   return w;
+}
+
+// 오늘의 한마디: 도로롱 스티커 + 시장 분위기에 맞춘 한 줄
+async function wordOfDay(w, comment) {
+  const box = w.addStack();
+  box.layoutHorizontally();
+  box.centerAlignContent();
+  box.backgroundColor = new Color("#1C2230");
+  box.cornerRadius = 12;
+  box.setPadding(6, 6, 6, 10);
+  const img = await loadImage(comment.sticker);
+  if (img) { const i = box.addImage(img); i.imageSize = new Size(46, 34); i.cornerRadius = 8; i.applyFillingContentMode(); box.addSpacer(10); }
+  const v = box.addStack();
+  v.layoutVertically();
+  text(v, "오늘의 한마디", 10, { color: GRAY });
+  const t = text(v, comment.text, 13, { semibold: true });
+  t.lineLimit = 2;
+  box.addSpacer();
+}
+
+// 맨 아래 줄: 왼쪽은 시세 받은 시각, 오른쪽은 업데이트 주기
+function footer(w, data) {
+  const when = new Date(data.at);
+  const line = w.addStack();
+  line.centerAlignContent();
+  text(line, "시세 " + when.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " 기준", 10, { color: GRAY });
+  line.addSpacer();
+  text(line, "15분마다 업데이트", 10, { color: GRAY });
 }
 
 const widget = await build();

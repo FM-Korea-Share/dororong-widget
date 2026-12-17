@@ -17,6 +17,18 @@ const MOODS = [
 ];
 export const moodOf = pct => MOODS.find(m => pct >= m.min);
 
+// 오늘의 한마디: 지수 등락률에 따라 도로롱이 한마디 (투자 조언이 아닌 재미용 문구)
+const WORDS = [
+  { min: 2, file: "20-life-reversal", text: "오늘은 인생역전 각? 그래도 익절은 잊지 말기!" },
+  { min: 1, file: "12-rally-ritual", text: "떡상 기우제가 통했다! 오늘은 웃는 날" },
+  { min: 0.3, file: "15-split-buy", text: "살금살금 오르는 날, 야금야금 분할매수 마인드" },
+  { min: -0.3, file: "09-ant-investor", text: "잔잔한 하루, 개미는 오늘도 뚠뚠" },
+  { min: -1, file: "10-no-impulse", text: "조금 흔들려도 뇌동매매 금지!" },
+  { min: -2, file: "13-penthouse", text: "구조대 언제 와요... 오늘은 차트 덜 보기" },
+  { min: -Infinity, file: "14-basement", text: "바닥인 줄 알았는데 지하실... 오늘은 쉬어 가요" },
+];
+const wordOf = pct => { const w = WORDS.find(x => pct >= x.min); return { text: w.text, sticker: SITE + "stickers/" + w.file + ".png" }; };
+
 const fmt = (v, d) => new Intl.NumberFormat("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 const volText = v => (!(v > 0) ? "" : v >= 1e8 ? fmt(v / 1e8, 1) + "억주" : v >= 1e4 ? fmt(Math.round(v / 1e4), 0) + "만주" : fmt(v, 0) + "주");
 
@@ -37,6 +49,7 @@ export const buildMarket = (mk, list, quotes) => {
   return {
     label: M.label,
     index: iq ? buildItem({ ...M.index, cur: "pt" }, iq) : null,
+    comment: iq ? wordOf(buildItem({ ...M.index, cur: "pt" }, iq).pct) : null,
     stocks: list.map((s, i) => quotes[s.id] ? buildItem({ id: s.id, name: s.name, rank: i + 1, cur: M.cur }, quotes[s.id]) : null).filter(Boolean),
   };
 };

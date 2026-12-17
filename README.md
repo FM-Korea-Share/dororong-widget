@@ -67,9 +67,32 @@ Yahoo Finance(미국) 페이지가 열려요.
 
 <table>
 <tr>
+<td width="200" align="center"><img src="stickers/09-ant-investor.png" width="180" alt="안전모를 쓴 개미 도로롱"></td>
+<td>
+<h3>1-4. 도로롱의 오늘의 한마디</h3>
+큰 위젯 아래쪽에서 도로롱이<br>
+그날 지수 분위기에 맞춰 한마디 해요.<br><br>
+한마디는 아래 7가지예요.<br><br>
+<sub>재미로 보는 문구예요. 투자 조언이 아니에요.</sub>
+</td>
+</tr>
+</table>
+
+| 도로롱 | 지수 등락률 | 오늘의 한마디 |
+|:---:|:---:|---|
+| <img src="stickers/20-life-reversal.png" width="70"> | +2% 이상 | 오늘은 인생역전 각? 그래도 익절은 잊지 말기! |
+| <img src="stickers/12-rally-ritual.png" width="70"> | +1% 이상 | 떡상 기우제가 통했다! 오늘은 웃는 날 |
+| <img src="stickers/15-split-buy.png" width="70"> | +0.3% 이상 | 살금살금 오르는 날, 야금야금 분할매수 마인드 |
+| <img src="stickers/09-ant-investor.png" width="70"> | ±0.3% | 잔잔한 하루, 개미는 오늘도 뚠뚠 |
+| <img src="stickers/10-no-impulse.png" width="70"> | -1%까지 | 조금 흔들려도 뇌동매매 금지! |
+| <img src="stickers/13-penthouse.png" width="70"> | -2%까지 | 구조대 언제 와요... 오늘은 차트 덜 보기 |
+| <img src="stickers/14-basement.png" width="70"> | -2% 아래 | 바닥인 줄 알았는데 지하실... 오늘은 쉬어 가요 |
+
+<table>
+<tr>
 <td width="200" align="center"><img src="stickers/18-watching.png" width="180" alt="소파에서 팝콘을 먹으며 차트를 보는 도로롱"></td>
 <td>
-<h3>1-4. 알아서 새로 고침</h3>
+<h3>1-5. 알아서 새로 고침</h3>
 <b>현재가·등락률</b>: 장중 15분마다<br>
 <b>Top 5 순위</b>: 평일 하루 2번<br>
 &nbsp;&nbsp;· 오후 4시 10분 (한국장 마감 후)<br>
@@ -83,7 +106,7 @@ Yahoo Finance(미국) 페이지가 열려요.
 <tr>
 <td width="200" align="center"><img src="stickers/10-no-impulse.png" width="180" alt="눈을 가린 채 버튼 앞에 묶여 있는 도로롱"></td>
 <td>
-<h3>1-5. 꼭 알아 두세요</h3>
+<h3>1-6. 꼭 알아 두세요</h3>
 · 시세는 Yahoo Finance 기준이고, 한국 종목은 <b>약 20분 늦을 수 있어요</b>.<br>
 · 순위는 시장 전체가 아니라 <b>대표 종목 120개 안</b>에서 정해요.<br>
 · 휴대폰이 새로 고치는 시각은 iOS·안드로이드가 정해서 조금 늦을 수 있어요.<br>
@@ -285,6 +308,8 @@ KWGT <b>설정 → Update frequency → 15분</b><br><br>
 | `.kr.stocks[0].mood` | 익절은 옳다 |
 | `.kr.stocks[0].sticker` | 스티커 그림 주소 |
 | `.kr.stocks[0].line` | 1위 삼성전자 72,400원 +0.84% |
+| `.kr.comment.text` | 도로롱의 오늘의 한마디 |
+| `.kr.comment.sticker` | 한마디 스티커 그림 주소 |
 | `.at` | 시세를 받은 시각 (UTC) |
 
 이 설명서는 KWGT 화면을 직접 열어 보지 않고 만들어서, 메뉴 이름이 조금 다를 수 있어요.

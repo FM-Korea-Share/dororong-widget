@@ -40,3 +40,17 @@ test("buildMarket skips stocks with no quote and keeps the order", () => {
   assert.equal(m.index.price, "2,648.37");
   assert.deepEqual(m.stocks.map(s => [s.rank, s.name]), [[2, "나"]]);
 });
+
+test("buildMarket adds today's word from Dororong by the index change", () => {
+  const m = buildMarket("kr", [], { "^KS11": { p: 100, prev: 97 } });
+  assert.equal(m.comment.text, "오늘은 인생역전 각? 그래도 익절은 잊지 말기!");
+  assert.match(m.comment.sticker, /\/stickers\/20-life-reversal\.png$/);
+  const calm = buildMarket("us", [], { "^IXIC": { p: 100, prev: 100 } });
+  assert.match(calm.comment.sticker, /09-ant-investor\.png$/);
+  const down = buildMarket("us", [], { "^IXIC": { p: 95, prev: 100 } });
+  assert.match(down.comment.sticker, /14-basement\.png$/);
+});
+
+test("buildMarket has no word when the index is missing", () => {
+  assert.equal(buildMarket("kr", [], {}).comment, null);
+});
