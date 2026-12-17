@@ -16,7 +16,7 @@
 
 **1.** 오늘 **거래량이 가장 많은 5종목**과 지수를 보여줘요.
 
-**2.** 한국장 시간에는 **한국**, 끝나면 **미국**으로 저절로 바뀌어요.
+**2.** 아이폰은 한국장 시간에는 **한국**, 끝나면 **미국**으로 저절로 바뀌어요.
 
 **3.** 그날 분위기에 맞춰 **도로롱 스티커와 한마디**가 바뀌어요.
 
@@ -34,17 +34,19 @@
 
 - 한국·미국 대표 종목 **각 60개** 중에서 골라요.
 - 순위 · 현재가 · 등락률 · 거래량을 보여줘요.
-- 맨 위에는 지수(**코스피** / **나스닥**)가 나와요.
+- 중간·큰 위젯 맨 위에는 지수(**코스피** / **나스닥**)가 나와요.
+- 작은 위젯은 거래량 **1위 종목** 하나를 크게 보여줘요.
 
 <br>
 
 <img src="stickers/18-watching.png" width="90" alt="소파에서 차트를 보는 도로롱">
 
-### 시간 따라 자동 전환
+### 시간 따라 자동 전환 (아이폰)
 
 - 평일 **9:00~15:30** → 🇰🇷 한국
 - 그 밖의 시간·주말 → 🇺🇸 미국
 - 해외에 있어도 **한국 시간** 기준이에요.
+- 안드로이드는 한국이나 미국 중 **한 시장을 골라** 보여줘요.
 
 <br>
 
@@ -53,7 +55,7 @@
 ### 오르면 빨강, 내리면 파랑
 
 - 상승 **빨강 ▲**, 하락 **파랑 ▼**
-- 종목을 누르면 네이버 증권(한국)이나 Yahoo Finance(미국)가 열려요.
+- 아이폰은 종목을 누르면 네이버 증권(한국)이나 Yahoo Finance(미국)가 열려요.
 
 <br>
 
@@ -137,7 +139,7 @@
 
 <img src="stickers/04-full-buy.png" width="110" alt="BUY 버튼을 누르는 도로롱">
 
-처음 한 번만 하면 돼요. **5분**이면 끝나요.
+처음 설치는 **5분**이면 끝나요.
 
 <br>
 
@@ -151,9 +153,9 @@ App Store에서 **Scriptable** 설치 (무료)
 
 Safari에서 아래 주소를 열어요.
 
-```
-fm-korea-share.github.io/dororong-widget/scriptable/top5-widget.js
-```
+👉 [스크립트 열기](https://fm-korea-share.github.io/dororong-widget/scriptable/top5-widget.js)
+
+<sub>fm-korea-share.github.io/dororong-widget/scriptable/top5-widget.js</sub>
 
 글자를 길게 눌러 **전체 선택 → 복사**
 
@@ -164,7 +166,8 @@ fm-korea-share.github.io/dororong-widget/scriptable/top5-widget.js
 1. Scriptable 오른쪽 위 **+** 누르기
 2. 빈 화면에 **붙여넣기**
 3. 맨 위 제목을 **도로롱 위젯**으로 바꾸기
-4. **Done** (▶를 누르면 미리보기)
+4. ▶를 눌러 **미리보기** 확인
+5. **Done**
 
 <br>
 
@@ -184,7 +187,7 @@ fm-korea-share.github.io/dororong-widget/scriptable/top5-widget.js
 2. Script: **도로롱 위젯**
 3. Parameter: **비워 두기** (시간 따라 자동)
 
-> 한 시장만 보려면 Parameter에 `kr` 또는 `us`
+> 한 시장만 보려면 Parameter에 `kr`(한국) 또는 `us`(미국)라고 쓰면 돼요.
 
 <br>
 
@@ -320,22 +323,22 @@ $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.i
 
 <br>
 
-| 경로 | 예 |
+| 경로 | 예 (숫자는 예시) |
 |---|---|
 | `.kr.label` | 한국 |
 | `.kr.index.name` | 코스피 |
-| `.kr.index.price` | 2,648.37 |
-| `.kr.index.change` | +1.04% |
+| `.kr.index.price` | 5,155.13 |
+| `.kr.index.change` | +2.29% |
 | `.kr.index.sticker` | 지수 스티커 주소 |
 | `.kr.stocks[0].rank` | 1 |
 | `.kr.stocks[0].name` | 삼성전자 |
-| `.kr.stocks[0].price` | 72,400원 |
-| `.kr.stocks[0].change` | +0.84% |
-| `.kr.stocks[0].volume` | 1,850만주 |
+| `.kr.stocks[0].price` | 179,400원 |
+| `.kr.stocks[0].change` | +3.10% |
+| `.kr.stocks[0].volume` | 1,195만주 |
 | `.kr.stocks[0].color` | 상승 #FF5C6A / 하락 #5E9BFF |
-| `.kr.stocks[0].mood` | 익절은 옳다 |
+| `.kr.stocks[0].mood` | 가즈아!! |
 | `.kr.stocks[0].sticker` | 스티커 주소 |
-| `.kr.stocks[0].line` | 1위 삼성전자 72,400원 +0.84% |
+| `.kr.stocks[0].line` | 1위 삼성전자 179,400원 +3.10% |
 | `.kr.comment.text` | 오늘의 한마디 |
 | `.kr.comment.sticker` | 한마디 스티커 주소 |
 | `.at` | 시세 받은 시각 (UTC) |
