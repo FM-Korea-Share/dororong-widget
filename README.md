@@ -244,7 +244,7 @@ Play 스토어에서 **KWGT Kustom Widget Maker** 설치 (무료)
 
 - ① 제목
 - ② 지수
-- ③~⑦ 1위~5위
+- ③\~⑦ 1위\~5위
 - ⑧ 오늘의 한마디
 
 각 줄에 아래 **수식**을 붙여넣어요. 글자 색은 `#EEF1F6`
@@ -287,7 +287,7 @@ $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.l
 $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.index.name")$ $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.index.price")$ $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.index.change")$
 ```
 
-**③~⑦ 1위~5위**
+**③\~⑦ 1위\~5위**
 `[0]`을 줄마다 `[1]` `[2]` `[3]` `[4]`로 바꿔요.
 ```
 $wg("https://fm-korea-share.github.io/dororong-widget/quotes.json", json, ".kr.stocks[0].line")$
