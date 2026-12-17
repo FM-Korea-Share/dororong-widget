@@ -6,6 +6,61 @@
 
 const DATA = "https://fm-korea-share.github.io/dororong-widget/quotes.json";
 const BG = new Color("#11151D"), INK = new Color("#EEF1F6"), GRAY = new Color("#EEF1F6", 0.7);
+const SITE = "https://fm-korea-share.github.io/dororong-widget/";
+
+// 아래 두 표는 scripts/quotes.mjs와 같아야 한다 (테스트가 확인)
+const MOODS = [
+  { min: 2, file: "01-gazua", say: "가즈아!!" }, { min: 1, file: "16-good-news", say: "호재 떴다!!" },
+  { min: 0.3, file: "07-take-profit", say: "익절은 옳다" }, { min: -0.3, file: "18-watching", say: "관망" },
+  { min: -1, file: "03-hold", say: "존버는 승리한다" }, { min: -2, file: "06-average-down", say: "물타기" },
+  { min: -Infinity, file: "02-crash", say: "떡락" },
+];
+const WORDS = [
+  { min: 2, file: "20-life-reversal", text: "오늘은 인생역전 각? 그래도 익절은 잊지 말기!" },
+  { min: 1, file: "12-rally-ritual", text: "떡상 기우제가 통했다! 오늘은 웃는 날" },
+  { min: 0.3, file: "15-split-buy", text: "살금살금 오르는 날, 야금야금 분할매수 마인드" },
+  { min: -0.3, file: "09-ant-investor", text: "잔잔한 하루, 개미는 오늘도 뚠뚠" },
+  { min: -1, file: "10-no-impulse", text: "조금 흔들려도 뇌동매매 금지!" },
+  { min: -2, file: "13-penthouse", text: "구조대 언제 와요... 오늘은 차트 덜 보기" },
+  { min: -Infinity, file: "14-basement", text: "바닥인 줄 알았는데 지하실... 오늘은 쉬어 가요" },
+];
+
+// 현재가는 위젯이 Yahoo에서 직접 받는다. 실패하면 quotes.json 값을 그대로 쓴다.
+const fmt = (v, d) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const volText = v => (!(v > 0) ? "" : v >= 1e8 ? fmt(v / 1e8, 1) + "억주" : v >= 1e4 ? fmt(Math.round(v / 1e4), 0) + "만주" : fmt(v, 0) + "주");
+
+async function liveQuote(id) {
+  try {
+    const r = new Request("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(id) + "?range=1d&interval=1d");
+    r.headers = { "User-Agent": "Mozilla/5.0" };
+    const meta = (await r.loadJSON())?.chart?.result?.[0]?.meta;
+    return meta && meta.regularMarketPrice > 0 ? { p: meta.regularMarketPrice, prev: meta.chartPreviousClose ?? meta.previousClose, vol: meta.regularMarketVolume } : null;
+  } catch (e) { return null; }
+}
+
+function withQuote(item, q, cur) {
+  const pct = q.prev > 0 ? Math.round((q.p / q.prev - 1) * 10000) / 100 : 0;
+  const mood = MOODS.find(x => pct >= x.min);
+  const price = cur === "USD" ? "$" + fmt(q.p, 2) : cur === "KRW" ? fmt(q.p, 0) + "원" : fmt(q.p, 2);
+  return { ...item, price, pct, change: (pct > 0 ? "+" : pct < 0 ? "-" : "") + fmt(Math.abs(pct), 2) + "%",
+    volume: q.vol > 0 ? volText(q.vol) : item.volume, color: pct > 0 ? "#FF5C6A" : pct < 0 ? "#5E9BFF" : "#9AA0AA",
+    mood: mood.say, sticker: SITE + "stickers/" + mood.file + ".png" };
+}
+
+// 시장 하나의 지수와 Top 5를 최신 가격으로 바꾼다. 하나라도 받으면 true
+async function makeLive(m, market) {
+  const cur = market === "kr" ? "KRW" : "USD";
+  const all = [m.index, ...m.stocks];
+  const quotes = await Promise.all(all.map(it => liveQuote(it.id)));
+  if (!quotes.some(Boolean)) return false;
+  if (quotes[0]) {
+    m.index = withQuote(m.index, quotes[0], "pt");
+    const word = WORDS.find(x => m.index.pct >= x.min);
+    m.comment = { text: word.text, sticker: SITE + "stickers/" + word.file + ".png" };
+  }
+  m.stocks = m.stocks.map((it, i) => quotes[i + 1] ? withQuote(it, quotes[i + 1], cur) : it);
+  return true;
+}
 
 // 한국장 시간인지: 한국 시간 평일 9:00~15:30 (휴대폰 시간대와 상관없이 한국 시간 기준)
 function koreaMarketOpen(now) {
@@ -71,6 +126,7 @@ async function build() {
   try { data = await new Request(DATA).loadJSON(); } catch (e) { data = null; }
   const m = data && data[mk];
   if (!m || !m.index) { text(w, "시세를 받지 못했어요", 15, { semibold: true }); text(w, "잠시 후 다시 열어 주세요", 12, { color: GRAY }); return w; }
+  if (await makeLive(m, mk)) data.at = new Date().toISOString();
 
   const idx = m.index;
   if (family === "small") {
@@ -131,14 +187,14 @@ async function wordOfDay(w, comment) {
   box.addSpacer();
 }
 
-// 맨 아래 줄: 왼쪽은 시세 받은 시각, 오른쪽은 업데이트 주기
+// 맨 아래 줄: 왼쪽은 시세 받은 시각, 오른쪽은 업데이트 주기 (iOS가 새로 고치는 때라 '약')
 function footer(w, data) {
   const when = new Date(data.at);
   const line = w.addStack();
   line.centerAlignContent();
   text(line, "시세 " + when.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " 기준", 10, { color: GRAY });
   line.addSpacer();
-  text(line, "15분마다 업데이트", 10, { color: GRAY });
+  text(line, "약 15분마다 업데이트", 10, { color: GRAY });
 }
 
 const widget = await build();

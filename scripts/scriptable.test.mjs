@@ -12,7 +12,7 @@ const sample = {
   us: buildMarket("us", [{ id: "NVDA", name: "엔비디아" }], { "^IXIC": { p: 19842.6, prev: 20105.3 }, NVDA: { p: 178.42, prev: 181.9, vol: 2.1e8 } }),
 };
 
-function mocks(family, param, data, nowIso) {
+function mocks(family, param, data, nowIso, yahoo = null) {
   const texts = [];
   class Stack {
     constructor() { this.children = []; }
@@ -24,7 +24,17 @@ function mocks(family, param, data, nowIso) {
   class ListWidget extends Stack { async presentLarge() {} }
   class Request {
     constructor(url) { this.url = url; }
-    async loadJSON() { if (data === null) throw new Error("offline"); return data; }
+    async loadJSON() {
+      if (this.url.includes("query1.finance.yahoo.com")) {
+        if (!yahoo) throw new Error("yahoo offline");
+        const id = decodeURIComponent(this.url.split("/chart/")[1].split("?")[0]);
+        if (!yahoo[id]) throw new Error("no quote");
+        const [p, prev, vol] = yahoo[id];
+        return { chart: { result: [{ meta: { regularMarketPrice: p, chartPreviousClose: prev, regularMarketVolume: vol } }] } };
+      }
+      if (data === null) throw new Error("offline");
+      return structuredClone(data); // 실제처럼 실행마다 새로 받은 데이터
+    }
     async loadImage() { return { url: this.url }; }
   }
   const g = {
@@ -37,9 +47,9 @@ function mocks(family, param, data, nowIso) {
   return { g, texts };
 }
 
-async function run(family, param, data = sample, nowIso = "2026-12-17T02:00:00Z") {
+async function run(family, param, data = sample, nowIso = "2026-12-17T02:00:00Z", yahoo = null) {
   const src = await readFile(new URL("../scriptable/top5-widget.js", import.meta.url), "utf8");
-  const { g, texts } = mocks(family, param, data, nowIso);
+  const { g, texts } = mocks(family, param, data, nowIso, yahoo);
   const fn = new (Object.getPrototypeOf(async function () {}).constructor)(...Object.keys(g), src);
   await fn(...Object.values(g));
   return { widget: g.out, texts };
@@ -97,7 +107,7 @@ test("large with an empty parameter after the Korean close shows only the US", a
 test("medium and large show how often the data updates", async () => {
   for (const family of ["medium", "large"]) {
     const { texts } = await run(family, "");
-    assert.ok(texts.includes("15분마다 업데이트"), family);
+    assert.ok(texts.includes("약 15분마다 업데이트"), family);
   }
 });
 
@@ -117,4 +127,33 @@ test("large shows Dororong's word of the day", async () => {
   const { texts } = await run("large", "kr");
   assert.ok(texts.includes("오늘의 한마디"));
   assert.ok(texts.includes(sample.kr.comment.text));
+});
+
+
+// 현재가는 Yahoo에서 직접 받는다 (GitHub 예약 실행이 늦거나 빠져도 최신 가격)
+test("large uses live Yahoo prices and recomputes change, sticker and word", async () => {
+  const yahoo = { "^KS11": [2700, 2600, 0], "005930.KS": [75000, 71800, 20000000], "000660.KS": [190000, 201000, 5000000] };
+  const { texts } = await run("large", "kr", sample, "2026-12-17T02:00:00Z", yahoo);
+  assert.ok(texts.includes("75,000원"), "live price");
+  assert.ok(texts.includes("+4.46%"), "live change");
+  assert.ok(texts.includes("190,000원"));
+  assert.ok(texts.includes("-5.47%"));
+  assert.ok(texts.includes("2,000만주") || texts.some(t => t.includes("2,000만주")), "live volume");
+  assert.ok(texts.includes("오늘은 인생역전 각? 그래도 익절은 잊지 말기!"), "word from live index +3.85%");
+});
+
+test("when Yahoo fails the widget falls back to the file values", async () => {
+  const { texts } = await run("large", "kr", sample, "2026-12-17T02:00:00Z", null);
+  assert.ok(texts.includes("72,400원"));
+  assert.ok(texts.includes(sample.kr.comment.text));
+});
+
+test("the script's stickers and words match scripts/quotes.mjs", async () => {
+  const src = await readFile(new URL("../scriptable/top5-widget.js", import.meta.url), "utf8");
+  const q = await readFile(new URL("./quotes.mjs", import.meta.url), "utf8");
+  const pick = (t, re) => [...t.matchAll(re)].map(m => m.slice(1).join("|"));
+  const moods = /\{ min: ([^,]+), file: "([^"]+)", say: "([^"]+)" \}/g, words = /\{ min: ([^,]+), file: "([^"]+)", text: "([^"]+)" \}/g;
+  assert.deepEqual(pick(src, moods), pick(q, moods));
+  assert.deepEqual(pick(src, words), pick(q, words));
+  assert.equal(pick(q, words).length, 7);
 });
