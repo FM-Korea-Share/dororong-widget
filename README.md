@@ -1,38 +1,16 @@
-<div align="center">
-
-<img src="stickers/20-life-reversal.png" width="220" alt="도로롱이 망토를 두르고 인생역전을 외치는 그림">
-
 # 도로롱 주식 위젯
 
-**한국·미국 거래량 Top 5를<br>홈 화면에서, 도로롱과 함께**
+한국·미국 **거래량 Top 5**를 홈 화면에서, 도로롱과 함께 보는 무료 주식 위젯이에요.
 
-`무료` `아이폰` `안드로이드`
+**▶ [아이폰 설치](#-아이폰-설치)** · **▶ [안드로이드 설치](#-안드로이드-설치)** · 무료 · 가입 필요 없음
 
-<br>
-
-<img src="docs/preview-large.png" width="280" alt="큰 위젯 예시 화면: 미국 거래량 Top 5, 나스닥 지수, 종목 5개, 도로롱의 오늘의 한마디">
-
-<sub>큰 위젯 예시 화면</sub>
-
-</div>
+<p align="center"><img src="docs/img/card-01.png" alt="카드 1: 오늘 제일 뜨거운 5종목을 홈 화면에서 — 큰 위젯 예시 화면" width="640"></p>
+<p align="center"><img src="docs/img/card-02.png" alt="카드 2: 장중엔 한국, 끝나면 미국 — 대표 종목 120개, 15분마다 시세, 하루 2번 순위" width="640"></p>
+<p align="center"><img src="docs/img/card-03.png" alt="카드 3: 등락률 따라 바뀌는 도로롱 스티커 7가지" width="640"></p>
+<p align="center"><img src="docs/img/card-04.png" alt="카드 4: 도로롱의 오늘의 한마디 예시 3가지" width="640"></p>
+<p align="center"><img src="docs/img/card-05.png" alt="카드 5: 무료 앱 하나로 바로 시작 — 아이폰 Scriptable, 안드로이드 KWGT" width="640"></p>
 
 <br>
-
-## 🚀 바로 설치
-
-📱 **아이폰** · 무료 앱 Scriptable · 5분
-
-👉 [아이폰 설치 방법 보기](#-아이폰-설치)
-
-<br>
-
-🤖 **안드로이드** · 무료 앱 KWGT · 10분
-
-👉 [안드로이드 설치 방법 보기](#-안드로이드-설치)
-
-<br>
-
----
 
 ## ✨ 한눈에 보기
 
